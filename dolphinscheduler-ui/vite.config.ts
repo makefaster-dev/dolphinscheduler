@@ -58,6 +58,14 @@ export default defineConfig({
       ext: '.gz',
       deleteOriginFile: false
     }),
+    viteCompression({
+      verbose: false,
+      disable: false,
+      threshold: 10240,
+      algorithm: 'brotliCompress',
+      ext: '.br',
+      deleteOriginFile: false
+    }),
     inlineEntryCss()
   ],
   resolve: {
