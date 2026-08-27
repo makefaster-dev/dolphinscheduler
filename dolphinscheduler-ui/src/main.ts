@@ -36,11 +36,18 @@ app.use(router)
 app.use(pinia)
 app.use(i18n)
 
+// Let the static boot shell in index.html paint for at least one frame
+// before the app replaces it, so first paint never waits for the bundle.
+const afterFirstPaint = new Promise<void>((resolve) =>
+  requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+)
+
 const persistedLocale = useLocalesStore(pinia).getLocales
-if (persistedLocale && persistedLocale !== i18n.global.locale.value) {
-  // Load the persisted locale's messages before first render; only the
-  // default locale ships with the entry bundle.
-  setLanguage(persistedLocale).finally(() => app.mount('#app'))
-} else {
-  app.mount('#app')
-}
+const localeReady =
+  persistedLocale && persistedLocale !== i18n.global.locale.value
+    ? // Load the persisted locale's messages before first render; only the
+      // default locale ships with the entry bundle.
+      setLanguage(persistedLocale).catch(() => undefined)
+    : Promise.resolve()
+
+Promise.all([afterFirstPaint, localeReady]).then(() => app.mount('#app'))
