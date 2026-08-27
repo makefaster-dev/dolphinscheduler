@@ -21,9 +21,6 @@ import router from './router'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import i18n from '@/locales'
-import * as echarts from 'echarts'
-import 'echarts/theme/macarons'
-import 'echarts/theme/dark-bold'
 import './assets/styles/default.scss'
 import trim from './utils/trim'
 
@@ -32,7 +29,6 @@ const pinia = createPinia()
 
 pinia.use(piniaPluginPersistedstate)
 
-app.config.globalProperties.echarts = echarts
 app.config.globalProperties.trim = trim
 
 app.use(router)
