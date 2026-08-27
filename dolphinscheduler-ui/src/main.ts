@@ -36,11 +36,37 @@ app.use(router)
 app.use(pinia)
 app.use(i18n)
 
-// Let the static boot shell in index.html paint for at least one frame
-// before the app replaces it, so first paint never waits for the bundle.
-const afterFirstPaint = new Promise<void>((resolve) =>
-  requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-)
+// Let the static boot shell in index.html actually reach the screen before
+// the app replaces it, so first paint never waits for the bundle. Waiting on
+// the first-contentful-paint entry (with a timeout fallback) is more reliable
+// than counting animation frames, which can all elapse before the compositor
+// presents anything.
+const afterFirstPaint = new Promise<void>((resolve) => {
+  const done = () => {
+    clearTimeout(timer)
+    resolve()
+  }
+  const timer = setTimeout(done, 1000)
+  try {
+    if (
+      performance
+        .getEntriesByType('paint')
+        .some((e) => e.name === 'first-contentful-paint')
+    ) {
+      done()
+      return
+    }
+    const observer = new PerformanceObserver((list) => {
+      if (list.getEntries().some((e) => e.name === 'first-contentful-paint')) {
+        observer.disconnect()
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      }
+    })
+    observer.observe({ type: 'paint', buffered: true })
+  } catch (e) {
+    done()
+  }
+})
 
 const persistedLocale = useLocalesStore(pinia).getLocales
 const localeReady =
