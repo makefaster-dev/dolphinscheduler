@@ -35,14 +35,19 @@ const localeLoaders: Record<string, () => Promise<{ default: any }>> = {
 }
 
 export async function setLanguage(locale: string): Promise<void> {
-  if (!i18n.global.availableLocales.includes(locale)) {
+  const global = i18n.global as unknown as {
+    availableLocales: string[]
+    setLocaleMessage: (locale: string, messages: any) => void
+    locale: { value: string }
+  }
+  if (!global.availableLocales.includes(locale)) {
     const loader = localeLoaders[locale]
     if (loader) {
       const messages = await loader()
-      i18n.global.setLocaleMessage(locale, messages.default)
+      global.setLocaleMessage(locale, messages.default)
     }
   }
-  i18n.global.locale.value = locale
+  global.locale.value = locale
 }
 
 export default i18n
