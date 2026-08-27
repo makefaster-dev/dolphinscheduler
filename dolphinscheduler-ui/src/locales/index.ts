@@ -17,16 +17,32 @@
 
 import { createI18n } from 'vue-i18n'
 import zh_CN from './zh_CN'
-import en_US from './en_US'
 
+// Only the default locale is bundled with the entry; other locales are
+// loaded on demand so their message data stays off the boot critical path.
 const i18n = createI18n({
   legacy: false,
   globalInjection: true,
   locale: 'zh_CN',
+  fallbackLocale: 'zh_CN',
   messages: {
-    zh_CN,
-    en_US
+    zh_CN
   }
 })
+
+const localeLoaders: Record<string, () => Promise<{ default: any }>> = {
+  en_US: () => import('./en_US')
+}
+
+export async function setLanguage(locale: string): Promise<void> {
+  if (!i18n.global.availableLocales.includes(locale)) {
+    const loader = localeLoaders[locale]
+    if (loader) {
+      const messages = await loader()
+      i18n.global.setLocaleMessage(locale, messages.default)
+    }
+  }
+  i18n.global.locale.value = locale
+}
 
 export default i18n
