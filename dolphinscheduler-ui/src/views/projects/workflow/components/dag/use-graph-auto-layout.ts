@@ -21,6 +21,13 @@ import { DagreLayout, GridLayout } from '@antv/layout'
 import _ from 'lodash'
 import { X6_NODE_NAME, X6_EDGE_NAME } from './dag-config'
 
+// @dagrejs/graphlib (bundled inside @antv/layout) resolves lodash from the
+// global scope at call time. Provide it from the bundled copy instead of
+// shipping a second render-blocking lodash script in index.html.
+if (!(window as any)._) {
+  ;(window as any)._ = _
+}
+
 interface Options {
   graph: Ref<Graph | undefined>
 }
