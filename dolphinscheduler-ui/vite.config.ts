@@ -15,11 +15,35 @@
  * limitations under the License.
  */
 
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import viteCompression from 'vite-plugin-compression'
 import path from 'path'
+
+/**
+ * Inline the entry stylesheet into index.html so first paint does not wait
+ * on an extra render-blocking request.
+ */
+function inlineEntryCss(): Plugin {
+  return {
+    name: 'inline-entry-css',
+    enforce: 'post',
+    transformIndexHtml(html, ctx) {
+      if (!ctx.bundle) return html
+      return html.replace(
+        /<link rel="stylesheet"[^>]*href="[^"]*\/(assets\/index-[^"]+\.css)"[^>]*>/,
+        (match, fileName) => {
+          const asset = ctx.bundle![fileName]
+          if (asset && asset.type === 'asset') {
+            return `<style>${asset.source}</style>`
+          }
+          return match
+        }
+      )
+    }
+  }
+}
 
 export default defineConfig({
   base: process.env.NODE_ENV === 'production' ? '/dolphinscheduler/ui/' : '/',
@@ -33,7 +57,8 @@ export default defineConfig({
       algorithm: 'gzip',
       ext: '.gz',
       deleteOriginFile: false
-    })
+    }),
+    inlineEntryCss()
   ],
   resolve: {
     alias: {
