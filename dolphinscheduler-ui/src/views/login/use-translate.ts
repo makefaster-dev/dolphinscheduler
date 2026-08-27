@@ -17,14 +17,15 @@
 
 import { WritableComputedRef } from 'vue'
 import { useLocalesStore } from '@/store/locales/locales'
+import { setLanguage } from '@/locales'
 import type { Locales } from '@/store/locales/types'
 import cookies from 'js-cookie'
 
 export function useTranslate(locale: WritableComputedRef<string>) {
   const localesStore = useLocalesStore()
 
-  const handleChange = (value: Locales) => {
-    locale.value = value
+  const handleChange = async (value: Locales) => {
+    await setLanguage(value)
     localesStore.setLocales(value)
     cookies.set('language', locale.value, { path: '/' })
   }

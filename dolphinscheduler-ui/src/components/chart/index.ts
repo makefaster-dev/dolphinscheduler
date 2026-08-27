@@ -15,13 +15,17 @@
  * limitations under the License.
  */
 
-import { getCurrentInstance, onMounted, onBeforeUnmount, watch } from 'vue'
+import { onMounted, onBeforeUnmount, watch } from 'vue'
 import { useThemeStore } from '@/store/theme/theme'
-import { throttle } from 'echarts'
+import * as echarts from 'echarts'
+import 'echarts/theme/macarons'
+import 'echarts/theme/dark-bold'
 import { useI18n } from 'vue-i18n'
 import type { Ref } from 'vue'
 import type { ECharts } from 'echarts'
 import type { ECBasicOption } from 'echarts/types/dist/shared'
+
+const { throttle } = echarts
 
 function initChart<Opt extends ECBasicOption>(
   domRef: Ref<HTMLDivElement | null>,
@@ -31,13 +35,11 @@ function initChart<Opt extends ECBasicOption>(
   let chart: ECharts | null = null
   const themeStore = useThemeStore()
   const { locale } = useI18n()
-  const globalProperties =
-    getCurrentInstance()?.appContext.config.globalProperties
 
   option['backgroundColor'] = ''
 
   const init = () => {
-    chart = globalProperties?.echarts.init(
+    chart = echarts.init(
       domRef.value,
       themeStore.darkTheme ? 'dark-bold' : 'macarons'
     )
